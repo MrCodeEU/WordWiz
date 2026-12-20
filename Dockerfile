@@ -17,12 +17,6 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-# The build reads the word lists from build/client/words (and the SvelteKit
-# output) before the adapter has written anything there, so they have to be
-# put in place first. Carried over from the old Dockerfile.
-RUN mkdir -p build/client/words .svelte-kit/output/client/words \
- && cp static/words/*.txt build/client/words/ \
- && cp static/words/*.txt .svelte-kit/output/client/words/
 RUN yarn build
 
 FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a
@@ -30,8 +24,10 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/build ./build
 COPY --from=build /app/package.json ./
+# Word lists, read at startup (WORDS_DIR, default ./data/words).
+COPY data/words ./data/words
 
 USER bun
-# svelte-adapter-bun listens on PORT, default 3000.
+# adapter-node output, run by Bun; listens on PORT, default 3000.
 EXPOSE 3000
 ENTRYPOINT ["bun", "./build"]

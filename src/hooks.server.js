@@ -1,15 +1,23 @@
 // hook.server.js
-import { initializeTries } from '$lib/server/trie';
-import { i18n } from '$lib/i18n';
-
-const handleParaglide = i18n.handle();
+import { building } from '$app/environment';
+import { loadWordLists } from '#lib/server/words.js';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
 
 /** @type {import('@sveltejs/kit').Handle} */
-export const handle = async ({ event, resolve }) => {
-    return handleParaglide({ event, resolve });
-};
+export const handle = ({ event, resolve }) =>
+	paraglideMiddleware(event.request, ({ request, locale }) =>
+		resolve(
+			{ ...event, request },
+			{
+				transformPageChunk: ({ html }) =>
+					html.replace('%lang%', locale).replace('%dir%', getTextDirection(locale))
+			}
+		)
+	);
 
 /** @type {import('@sveltejs/kit').ServerInit} */
 export const init = async () => {
-    await initializeTries();
+	// Prerendering the page needs no word lists.
+	if (!building) await loadWordLists();
 };
