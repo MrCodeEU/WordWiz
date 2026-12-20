@@ -1,5 +1,6 @@
 // hook.server.js
-import { initializeTries } from '#lib/server/trie.js';
+import { building } from '$app/environment';
+import { loadWordLists } from '#lib/server/words.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { getTextDirection } from '#lib/paraglide/runtime.js';
 
@@ -17,5 +18,6 @@ export const handle = ({ event, resolve }) =>
 
 /** @type {import('@sveltejs/kit').ServerInit} */
 export const init = async () => {
-    await initializeTries();
+	// Prerendering the page needs no word lists.
+	if (!building) await loadWordLists();
 };
