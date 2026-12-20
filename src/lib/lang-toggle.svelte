@@ -1,17 +1,13 @@
 <script lang="ts">
-	import type { AvailableLanguageTag } from '$lib/paraglide/runtime';
-	import { i18n } from '$lib/i18n';
-	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
+	import { getLocale, setLocale, type Locale } from '#lib/paraglide/runtime.js';
     import { Toggle } from 'flowbite-svelte'
 
-	export function switchToLanguage(newLanguage: AvailableLanguageTag) {
-		const canonicalPath = i18n.route($page.url.pathname);
-		const localisedPath = i18n.resolveRoute(canonicalPath, newLanguage);
-		goto(localisedPath);
+	// setLocale navigates to the localized URL (full page load).
+	export function switchToLanguage(newLanguage: Locale) {
+		setLocale(newLanguage);
 	}
 
-	let lang = i18n.getLanguageFromUrl($page.url);
+	let lang: Locale = $state(getLocale());
 
 	function handleToggle(e: Event) {
 		const target = e.target as HTMLInputElement;

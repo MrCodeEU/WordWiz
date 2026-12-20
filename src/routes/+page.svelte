@@ -7,13 +7,11 @@
 	import toast, { Toaster } from 'svelte-french-toast';
 	import RangeSlider from 'svelte-range-slider-pips';
 	import { onMount } from 'svelte';
-	import { i18n } from '$lib/i18n';
-	import { page } from '$app/stores';
 	import { Tabs, TabItem } from 'flowbite-svelte';
-	import logo from '$lib/images/Logo-h.png';
-	import * as m from '$lib/paraglide/messages.js';
-	import type { AvailableLanguageTag } from '$lib/paraglide/runtime';
-	import LangToggle from '$lib/lang-toggle.svelte';
+	import logo from '#lib/images/Logo-h.png';
+	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale, type Locale } from '#lib/paraglide/runtime.js';
+	import LangToggle from '#lib/lang-toggle.svelte';
 
 	let letters = $state('');
 
@@ -23,25 +21,23 @@
 	let results = $state<string[]>([]);
 	let loading = $state(false);
 	let initialLoad = $state(false);
-	let selectedLang: AvailableLanguageTag = $state('de');
+	let selectedLang: Locale = $state('de');
 	let maxLength = $state(0);
-	let maxLengths = $state<Map<AvailableLanguageTag, number>>(new Map());
+	let maxLengths = $state<Map<Locale, number>>(new Map());
 	let wordLengthsMap = $state<Map<number, string[]>>(new Map());
 	let minMax = $state([1, 20]);
 
 	onMount(async () => {
-		selectedLang = i18n.getLanguageFromUrl($page.url);
+		selectedLang = getLocale();
 		await initMaxWordLengths();
 		maxLength = maxLengths.get(selectedLang) || 0;
 		minMax[1] = maxLength;
 	});
 
 	$effect(() => {
-		if (i18n.getLanguageFromUrl($page.url)) {
-			maxLength = maxLengths.get(selectedLang) || 0;
-			if (minMax[1] > maxLength) {
-				minMax[1] = maxLength;
-			}
+		maxLength = maxLengths.get(selectedLang) || 0;
+		if (minMax[1] > maxLength) {
+			minMax[1] = maxLength;
 		}
 	});
 

@@ -1,19 +1,32 @@
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { defineConfig } from 'vite';
-import { paraglide } from "@inlang/paraglide-sveltekit/vite"
 
 export default defineConfig({
 	plugins: [
-		paraglide({
-			//recommended
-			project: "./project.inlang",
-			outdir: "./src/lib/paraglide",
+		sveltekit({
+			// adapter-node output also runs on Bun (see Dockerfile).
+			adapter: adapter(),
+			// The page is prerendered; the German variant has no link the crawler
+			// could follow (the language toggle navigates in script), so list it.
+			prerender: { entries: ['*', '/de'] }
 		}),
-		sveltekit()
+		paraglideVitePlugin({
+			project: './project.inlang',
+			outdir: './src/lib/paraglide',
+			strategy: ['url', 'cookie', 'baseLocale']
+		})
 	],
 	// Bundle every dependency into the server build, so the production image
-	// needs no node_modules at all (see Dockerfile).
-	ssr: {
-		noExternal: true
+	// needs no node_modules at all (see Dockerfile). Set on the environment:
+	// SvelteKit 3 passes its own ssr.noExternal list, which replaces a
+	// top-level `ssr.noExternal: true`.
+	environments: {
+		ssr: {
+			resolve: {
+				noExternal: true
+			}
+		}
 	}
 });

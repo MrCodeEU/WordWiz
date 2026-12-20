@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getMaxLength } from '$lib/server/trie';
+import { getMaxLength } from '#lib/server/trie.js';
 
 export async function GET({ params }) {
     const { lang } = params;

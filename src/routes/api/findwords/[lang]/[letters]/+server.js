@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { getLetterMap } from '$lib/server/trie';
+import { getLetterMap } from '#lib/server/trie.js';
 
 export async function GET({ params }) {
     const { letters, lang } = params;
