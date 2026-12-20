@@ -3,6 +3,10 @@ name: Build and Deploy
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+  schedule:
+    # weekly rebuild so base-image security fixes reach the deployed image
+    - cron: '17 3 * * 1'
 
 jobs:
   build-and-push:
@@ -35,12 +39,14 @@ jobs:
           tags: |
             ghcr.io/mrcodeeu/wordwiz:latest
             ghcr.io/mrcodeeu/wordwiz:${{ github.sha }}
+          # scheduled/manual runs skip the layer cache, otherwise apk/apt layers stay frozen
+          no-cache: ${{ github.event_name != 'push' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Trigger homelab deployment
         run: |
-          curl -s -X POST \
+          curl -fsS -X POST \
             -H "Authorization: token ${{ secrets.DISPATCH_TOKEN }}" \
             -H "Accept: application/vnd.github.v3+json" \
             https://api.github.com/repos/MrCodeEU/homelab-automation/dispatches \
